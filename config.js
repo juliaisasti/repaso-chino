@@ -4,6 +4,6 @@
 // para ir en la web, y las reglas de seguridad de supabase.sql protegen los datos.
 // Si lo dejas vacío, la web funciona igual pero guarda el progreso solo en el navegador.
 window.REPASO_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: ""
+  supabaseUrl: "https://epqexvzwweyaleiskzcn.supabase.co/rest/v1/",
+  supabaseAnonKey: "sb_publishable_vcJp9FJc74cNVmEfHDojoA_1WI0Xasr"
 };
