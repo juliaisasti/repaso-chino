@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Serif+SC:wght@500;700&display=swap">
 <style>
-@font-face{font-family:Aileron;font-weight:400;font-display:swap;src:url(fonts/aileron-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Aileron;font-weight:700;font-display:swap;src:url(fonts/aileron-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Aileron;font-weight:800;font-display:swap;src:url(fonts/aileron-latin-800-normal.woff2) format("woff2")}
-@font-face{font-family:'Pixelify Sans';font-weight:500;font-display:swap;src:url(fonts/pixelify-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Aileron;font-weight:400;font-display:swap;src:url(aileron-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Aileron;font-weight:700;font-display:swap;src:url(aileron-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Aileron;font-weight:800;font-display:swap;src:url(aileron-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:'Pixelify Sans';font-weight:500;font-display:swap;src:url(pixelify-sans-latin-500-normal.woff2) format('woff2')}
 :root{color-scheme:only light;
 --bg:#f6eedd;--card:#fffaf1;--tint:#e3efd6;
 --ink:#171512;--mut:#4a4339;--line:#171512;
@@ -353,7 +353,7 @@ svg.cont .me{stroke:var(--fg,#3a2a72);stroke-width:3}
 <header class="wrap">
   <div class="hgrid">
     <div class="hcard">
-      <img class="hfrog" src="img/rana-hola.png" alt="">
+      <img class="hfrog" src="rana-hola.png" alt="">
       <div><span class="px" id="hola">un poquito cada día</span><h1>Repaso<br> de chino</h1><span class="sub2"><span class="hz">每天学一点</span> · měi tiān xué yì diǎn</span></div>
       <div>
         <div class="stats">
@@ -373,7 +373,7 @@ svg.cont .me{stroke:var(--fg,#3a2a72);stroke-width:3}
 <footer class="wrap" id="foot">Tu progreso se guarda solo. Escribe el pinyin con números (ni3 hao3) o con tildes (nǐ hǎo): las dos formas valen.</footer>
 
 <script src="config.js"></script>
-<script src="vendor/supabase.js"></script>
+<script src="supabase.js"></script>
 <script>
 {
 /* ---------- datos ---------- */
@@ -604,7 +604,7 @@ if(SB){SB.auth.onAuthStateChange((ev,session)=>{const u=session&&session.user?se
 function streak(){let k=today(),n=0;if(!fullDay(k))k=addDays(k,-1);while(fullDay(k)){n++;k=addDays(k,-1)}return n}
 function head(){const k=today(),n=secsDone(k);$('#sToday').textContent=n;$('#sGoal').textContent=NSEC;$('#sStreak').textContent=streak();
   $('#sTotal').textContent=S.total;$('#sLevel').textContent=1+Math.floor(S.total/500);$('#goalBar').style.width=Math.min(100,n/NSEC*100)+'%'}
-function toast(msg){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=`<img src="img/neko.png" alt=""><div>${msg}</div>`;document.body.appendChild(t);setTimeout(()=>t.remove(),4500)}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=`<img src="neko.png" alt=""><div>${msg}</div>`;document.body.appendChild(t);setTimeout(()=>t.remove(),4500)}
 function award(sec,ok,pts){const k=today(),wasDone=secDone(k,sec),wasFull=secsDone(k)>=NSEC;S.done[k]=S.done[k]||{};S.done[k][sec]=(S.done[k][sec]||0)+1;
   S.pts[k]=S.pts[k]||{};const cap=Math.max(30,TARGET[sec]*10);lastPts=0;
   if(ok){const got=S.pts[k][sec]||0;lastPts=Math.max(0,Math.min(pts||10,cap-got));S.pts[k][sec]=got+lastPts;S.total+=lastPts;S.days[k]=(S.days[k]||0)+lastPts}
@@ -650,7 +650,7 @@ function mc(o){ // o:{sec,html,opts,ans,explain,wide,autoplay}
   delete M.dataset.done;
   if(o.autoplay)setTimeout(()=>say(o.autoplay),250);
 }
-function fb(ok,html){$('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><img class="stk" src="img/${pick(ok?OKS:NOS)}.png" alt=""><b>${ok?pick(['好棒! <span class="pyx">hǎo bàng</span>','太好了! <span class="pyx">tài hǎo le</span>','对了! <span class="pyx">duì le</span>'])+' <span class="pyx">'+(lastPts?'+'+lastPts:'+0 · esta sección ya da todo hoy')+'</span>':pick(['差一点! <span class="pyx">chà yìdiǎn, casi</span>','加油! <span class="pyx">jiāyóu, ¡ánimo!</span>'])}</b>${html||''}</div><div class="row"><button class="btn main" id="nx">Siguiente ${IC.next}</button></div>`;
+function fb(ok,html){$('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><img class="stk" src="${pick(ok?OKS:NOS)}.png" alt=""><b>${ok?pick(['好棒! <span class="pyx">hǎo bàng</span>','太好了! <span class="pyx">tài hǎo le</span>','对了! <span class="pyx">duì le</span>'])+' <span class="pyx">'+(lastPts?'+'+lastPts:'+0 · esta sección ya da todo hoy')+'</span>':pick(['差一点! <span class="pyx">chà yìdiǎn, casi</span>','加油! <span class="pyx">jiāyóu, ¡ánimo!</span>'])}</b>${html||''}</div><div class="row"><button class="btn main" id="nx">Siguiente ${IC.next}</button></div>`;
   $('#nx').onclick=()=>next&&next();$('#nx').focus()}
 function typed(o){ // o:{sec,html,check(v),sol,explain,ph}
   const M=$('#ex');M.innerHTML=`<div class="q">${o.html}<form class="row" id="tf"><input type="text" id="ti" autocomplete="off" spellcheck="false" placeholder="${o.ph||'escribe aquí'}"><button class="btn main">Comprobar</button></form><div class="hint">${o.hint||''}</div><div class="err" id="terr" role="alert"></div><div id="fb"></div></div>`;
@@ -678,7 +678,7 @@ function builder(o){ // o:{sec,html,tokens:[[hz,py]],extra:[[hz,py]]}
 }
 
 /* ---------- imágenes ---------- */
-const IMG=n=>`<img src="img/${n}.png" alt="" loading="lazy">`;
+const IMG=n=>`<img src="${n}.png" alt="" loading="lazy">`;
 const OKS=['rana-mini','rana-feliz','rana-risa','rana-beso','rana-trebol','rana-grande','rana-sonrisa','kao-flor'],NOS=['rana-llora','rana-ko','rana-gotas'];
 const SECIMG={tonos:'rana-cascos',sonidos:'kao-pregunta',pinyin:'rana-feliz',numeros:'monedas',fechas:'sobre-rojo',frases:'mahjong',gramatica:'neko',tarjetas:'ficha',traduccion:'abanico'};
 const PHOTOS=[['lijiang.jpg','漓江','Lí Jiāng, Guangxi · el río Li','chensiyuan · CC BY-SA 4.0'],['xiaolongbao.jpg','小笼包','xiǎolóngbāo en Jiufen','YangApinat · CC BY-SA 4.0'],
@@ -690,7 +690,7 @@ const PHOTOS=[['lijiang.jpg','漓江','Lí Jiāng, Guangxi · el río Li','chens
  ['bund.jpg','外滩','Wàitān · el Bund, Shanghái','Dllu · CC BY-SA 4.0'],
  ['hongkong-carteles.jpg','出租','chūzū · carteles de alquiler, Hong Kong','Wilfredor · CC0']];
 let phI=new Date().getDate()%PHOTOS.length;
-function photo(){const p=PHOTOS[phI],el=$('#photo');if(!el)return;const im=new Image();im.alt=p[2];im.src='img/'+p[0];
+function photo(){const p=PHOTOS[phI],el=$('#photo');if(!el)return;const im=new Image();im.alt=p[2];im.src=''+p[0];
   im.onload=()=>{el.querySelectorAll('img,.cap,.cred').forEach(x=>{x.classList.add('out');setTimeout(()=>x.remove(),700)});
     im.className='in';el.appendChild(im);const c=document.createElement('span');c.className='cap';c.innerHTML=`<span class="hz">${p[1]}</span>${p[2]}`;el.appendChild(c);
     if(p[3]){const f=document.createElement('span');f.className='cred';f.textContent='Foto: '+p[3]+' · Wikimedia Commons';el.appendChild(f)}
@@ -885,7 +885,7 @@ $('#nav').innerHTML=SECS.map(s=>`<a href="#${s[0]}" data-r="${s[0]}">${s[2]}</a>
 const AVAS=['rana-hola','rana-feliz','rana-risa','rana-beso','rana-trebol','rana-grande','rana-sonrisa','rana-cascos','rana-mini','rana-gotas','neko','kao-flor'];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function who(){const p=S.profile,f=$('.hfrog'),h=$('#hola');
-  if(f)f.src='img/'+((p&&AVAS.includes(p.ava))?p.ava:'rana-hola')+'.png';
+  if(f)f.src=''+((p&&AVAS.includes(p.ava))?p.ava:'rana-hola')+'.png';
   if(h)h.innerHTML=p?`你好, ${esc(p.name)}! <button class="edit" id="editMe">cambiar</button>${SB&&UID?' <button class="edit" id="salir">salir</button>':''}`:'un poquito cada día';
   const sl=$('#salir');if(sl)sl.onclick=async ev=>{ev.preventDefault();try{await SB.auth.signOut()}catch(e){}UID=null;onUser()};
   const e=$('#editMe');if(e)e.onclick=ev=>{ev.preventDefault();location.hash='perfil'}}
