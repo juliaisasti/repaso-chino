@@ -360,7 +360,8 @@ svg.cont.mini{max-width:220px;margin:8px auto 4px}
 .chip.on{background:var(--btn,#c9b8f6)}
 .chip small{opacity:.7;font-weight:500}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.ilu img{display:block;width:clamp(110px,18vw,160px);height:auto;margin:0 auto 10px;animation:iluIn .5s cubic-bezier(.34,1.56,.64,1)}@keyframes iluIn{from{transform:scale(.6);opacity:0}}
+.flip{display:grid;place-items:center}.flip>#front,.flip>#back{grid-area:1/1}#back[hidden]{display:block!important;visibility:hidden}
+.ilu img{display:block;height:clamp(110px,16vw,150px);width:auto;max-width:100%;margin:0 auto 10px;animation:iluIn .5s cubic-bezier(.34,1.56,.64,1)}@keyframes iluIn{from{transform:scale(.6);opacity:0}}
 </style>
 </head>
 <body>
@@ -897,10 +898,10 @@ R.tarjetas=()=>shell('tarjetas','Tarjetas de vocabulario','Elige un tema. Repaso
     due.slice(0,25).forEach(v=>{const id=ILU[v[0]];if(id&&!iluPre[id]){iluPre[id]=new Image();iluPre[id].src=''+id+'.webp'}});const w=pick(due.slice(0,25)),c=S.cards[w[0]]||{box:0,due:k};
     const ilu=ILU[w[0]]?`<div class="ilu"><img src="${ILU[w[0]]}.webp" alt="" decoding="async"></div>`:'';
     const front=m==='es'?ilu+`<div class="mid">${w[2]}</div>`:m==='zh'?`<div class="big hz">${w[0]}</div>`:m==='py'?`<div class="big" style="font-size:clamp(40px,7vw,72px)">${w[1]}</div>`:`<div class="mid">${w[2]}</div>`;
-    $('#ex').innerHTML=`${bar}<div class="card q"><div class="flip">${front}<div id="back" hidden>${m!=='es'?ilu:''}<div class="mid hz">${w[0]}</div><div class="py">${w[1]}</div><div class="es">${w[2]}</div></div></div>
+    $('#ex').innerHTML=`${bar}<div class="card q"><div class="flip"><div id="front">${front}</div><div id="back" hidden>${m!=='es'?ilu:''}<div class="mid hz">${w[0]}</div><div class="py">${w[1]}</div><div class="es">${w[2]}</div></div></div>
       <div class="row" id="b1"><button class="btn main" id="show">Mostrar</button></div><div class="row" id="b2" hidden><button class="btn" id="no">No lo sabía</button><button class="btn main" id="si">Lo sabía</button></div>
       ${playBtns(w[0])}<p class="note">Quedan ${due.length} tarjetas para hoy${tm==='todo'?'':' en este tema'}.</p></div>`;wire();
-    $('#show').onclick=()=>{$('#back').hidden=false;$('#b1').hidden=true;$('#b2').hidden=false;say(w[0]);$('#si').focus()};
+    $('#show').onclick=()=>{$('#back').hidden=false;$('#front').style.visibility='hidden';$('#b1').hidden=true;$('#b2').hidden=false;say(w[0]);$('#si').focus({preventScroll:true})};
     const iv=[0,1,2,4,7,15,30];
     $('#si').onclick=()=>{const b=Math.min(6,c.box+1);S.cards[w[0]]={box:b,due:addDays(k,iv[b])};award('tarjetas',true);go()};
     $('#no').onclick=()=>{S.cards[w[0]]={box:0,due:k};award('tarjetas',false);go()};};
