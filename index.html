@@ -346,6 +346,8 @@ svg.cont .me{stroke:var(--fg,#3a2a72);stroke-width:3}
 .perfil .row{justify-content:center;margin-top:20px}
 .edit{border:0;background:rgba(255,255,255,.75);color:var(--fg);font:600 11px/1 inherit;padding:4px 9px;border-radius:99px;cursor:pointer;margin-left:6px;vertical-align:2px}
 .hfrog{object-fit:contain}
+
+nav .scroll{scrollbar-width:none}nav .scroll::-webkit-scrollbar{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -575,7 +577,8 @@ const tpy=t=>t==='星期二'?'xīngqī\'èr':npy(t).replace('xīng qī ','xīngq
 
 /* ---------- estado y guardado ---------- */
 const CFG=window.REPASO_CONFIG||{};
-const SB=(CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase)?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey):null;
+const SBURL=String(CFG.supabaseUrl||'').trim().replace(/\/(rest|auth)\/v1.*$/,'').replace(/\/+$/,'');
+const SB=(SBURL&&CFG.supabaseAnonKey&&window.supabase)?window.supabase.createClient(SBURL,String(CFG.supabaseAnonKey).trim()):null;
 let UID=null,authReady=!SB,loaded=!SB,saveT=null,DB=null;
 const LKEY=()=>'repasoChino'+(UID?':'+UID:'');
 const blank=()=>({total:0,days:{},done:{},cards:{},showPy:true,trSet:null,pts:{},full:{}});
@@ -915,7 +918,7 @@ R.entrar=()=>{$('#main').innerHTML=`<div class="box" id="ex"><div class="q perfi
   m.onkeydown=e=>{if(e.key==='Enter'&&!b.disabled)b.click()};
   b.onclick=async()=>{b.disabled=true;b.textContent='Enviando…';
     const {error}=await SB.auth.signInWithOtp({email:m.value.trim(),options:{emailRedirectTo:location.origin+location.pathname}});
-    if(error){b.disabled=false;b.innerHTML='Enviarme el enlace '+IC.next;$('#mmsg').textContent=/rate|seconds/i.test(error.message)?'Espera un minuto antes de pedir otro enlace.':'No se pudo enviar el correo. Revisa la dirección e inténtalo otra vez.';return}
+    if(error){b.disabled=false;b.innerHTML='Enviarme el enlace '+IC.next;$('#mmsg').textContent=/rate|seconds/i.test(error.message)?'Espera un minuto antes de pedir otro enlace.':'No se pudo enviar el correo ('+(error.message||error.status||'error')+'). Revisa la dirección e inténtalo otra vez.';console.error(error);return}
     $('#ex').innerHTML=`<div class="q perfil"><h2>¡Mira tu correo!</h2><p class="es">Te hemos enviado un enlace a <b>${esc(m.value.trim())}</b>. Ábrelo en este navegador para entrar. Si no lo ves, busca en spam.</p></div>`};
   setTimeout(()=>m.focus(),50)};
 
