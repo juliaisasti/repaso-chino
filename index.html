@@ -348,6 +348,13 @@ svg.cont .me{stroke:var(--fg,#3a2a72);stroke-width:3}
 .hfrog{object-fit:contain}
 
 nav .scroll{scrollbar-width:none}nav .scroll::-webkit-scrollbar{display:none}
+
+/* ayudas de tonos */
+.cmp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:12px 0 4px}
+.cmp .es{margin-right:4px}
+.chip{border:0;background:rgba(255,255,255,.75);color:var(--fg);font:600 15px/1 'Hanken Grotesk',sans-serif;padding:8px 13px;border-radius:99px;cursor:pointer}
+.chip:hover{background:#fff}
+svg.cont.mini{max-width:220px;margin:8px auto 4px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -720,6 +727,28 @@ R.inicio=()=>{
 };
 
 
+
+/* ---------- ayudas para los tonos ---------- */
+const FAMS={ma:'妈麻马骂',ba:'八拔把爸',yi:'衣姨椅意',shu:'书熟鼠树',tang:'汤糖躺烫',fang:'方房访放',wu:'屋无五雾',ji:'鸡急几记',shi:'师十史是',da:'搭答打大',wen:'温文稳问',yan:'烟盐眼燕'};
+const FAMPY={ma:'mā má mǎ mà',ba:'bā bá bǎ bà',yi:'yī yí yǐ yì',shu:'shū shú shǔ shù',tang:'tāng táng tǎng tàng',fang:'fāng fáng fǎng fàng',wu:'wū wú wǔ wù',ji:'jī jí jǐ jì',shi:'shī shí shǐ shì',da:'dā dá dǎ dà',wen:'wēn wén wěn wèn',yan:'yān yán yǎn yàn'};
+const FAMES={ma:['mamá','cáñamo','caballo','regañar'],ba:['ocho','arrancar','asa','papá'],yi:['ropa','tía','silla','idea'],shu:['libro','maduro','ratón','árbol'],tang:['sopa','azúcar','tumbarse','quemar'],fang:['cuadrado','casa','visitar','poner'],wu:['habitación','no tener','cinco','niebla'],ji:['pollo','urgente','cuántos','recordar'],shi:['maestro','diez','historia','ser'],da:['montar','responder','pegar','grande'],wen:['templado','escritura','estable','preguntar'],yan:['humo','sal','ojo','golondrina']};
+const FAMW=Object.keys(FAMS).flatMap(k=>[...FAMS[k]].map((h,i)=>[h,FAMPY[k].split(' ')[i],FAMES[k][i]]));
+const bareSyl=p=>p.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const famOf=p=>{const b=bareSyl(p);return FAMS[b]?[...FAMS[b]].map((h,i)=>[h,FAMPY[b].split(' ')[i]]):[...FAMS.ma].map((h,i)=>[h,FAMPY.ma.split(' ')[i]])};
+const CONTRA={1:[3,4],2:[4,1],3:[1,4],4:[2,1]};
+function cmpRow(fam){return`<div class="cmp"><span class="es">Compara:</span>${fam.map(([h,p])=>`<button class="chip" data-say="${h}">${p}</button>`).join('')}<button class="chip" data-seq="${fam.map(x=>x[0]).join('')}">▶ los 4 seguidos</button></div>`}
+function toneSVG(t){const W=220,H=80,pts=(TPL[t]||[]).map(([x,y])=>`${10+x*(W-20)},${H-8-y*(H-16)}`).join(' ');
+  return`<svg class="cont mini" viewBox="0 0 ${W} ${H}" role="img" aria-label="Forma del tono"><polyline points="${pts}" class="tpl"/></svg>`}
+let HUMAC=null;
+function hum(t){try{HUMAC=HUMAC||new (window.AudioContext||window.webkitAudioContext)();const ac=HUMAC;ac.resume();
+  const F={1:[[0,330],[1,330]],2:[[0,220],[1,340]],3:[[0,230],[.55,160],[1,250]],4:[[0,350],[1,170]]}[t];if(!F)return;
+  const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+.03,d=.9;o.type='triangle';
+  o.frequency.setValueAtTime(F[0][1],n);F.slice(1).forEach(([x,f])=>o.frequency.linearRampToValueAtTime(f,n+x*d));
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.22,n+.06);g.gain.setValueAtTime(.22,n+d-.12);g.gain.linearRampToValueAtTime(0,n+d);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d+.05)}catch(e){}}
+async function seq(hzs){for(const h of [...hzs]){say(h,false);await new Promise(r=>setTimeout(r,1100))}}
+document.addEventListener('click',e=>{const h=e.target.closest('[data-hum]');if(h)hum(+h.dataset.hum);const q=e.target.closest('[data-seq]');if(q)seq(q.dataset.seq)});
+
 /* ---------- di el tono con el micrófono ---------- */
 const TPL={1:[[0,.8],[1,.8]],2:[[0,.45],[1,.9]],3:[[0,.5],[.55,.12],[1,.42]],4:[[0,.92],[1,.15]]};
 const TNAME={1:'1.º tono, alto y plano',2:'2.º tono, sube',3:'3.º tono, baja y sube',4:'4.º tono, cae',0:'no lo pude oír bien'};
@@ -781,12 +810,13 @@ function voz(){const pool=ONE.filter(w=>toneOf(w[1])<5),w=pick(pool),t=toneOf(w[
   };
 }
 
-R.tonos=()=>shell('tonos','Tonos de oído','Escucha y elige el tono, o di tú la sílaba en «Dilo tú» y mira si tu entonación se parece a la del modelo. Si una palabra lleva un 3.º seguido de otro 3.º, recuerda que el primero suena como 2.º.',[['uno','Una sílaba'],['dos','Dos sílabas'],['voz','Dilo tú 🎤']],'uno',m=>{
+R.tonos=()=>shell('tonos','Tonos de oído','Empieza en «Fácil» eligiendo entre 2 tonos y usa «Compara» para escuchar la misma sílaba con los 4 tonos. Cuando te salga, pasa a «4 tonos» o di tú la sílaba en «Dilo tú». Si una palabra lleva un 3.º seguido de otro 3.º, recuerda que el primero suena como 2.º.',[['facil','Fácil: 2 tonos'],['uno','4 tonos'],['dos','Dos sílabas'],['voz','Dilo tú 🎤']],'facil',m=>{
   next=()=>R.tonos.go(m);R.tonos.go=mm=>{next=()=>R.tonos.go(mm);
     if(mm==='voz'){voz();return}
-    if(mm==='uno'){const w=pick(ONE),t=toneOf(w[1]);
-      mc({sec:'tonos',autoplay:w[0],html:`<p class="es">¿Qué tono oyes?</p>${playBtns(w[0])}`,opts:[1,2,3,4].map(i=>TN[i]),ans:TN[t],
-        explain:`<div class="mid"><span class="hz">${w[0]}</span> <span class="py">${w[1]}</span></div><div class="es">${w[2]}</div>${playBtns(w[0])}`})}
+    if(mm==='uno'||mm==='facil'){const pool=mm==='facil'?FAMW:ONE.concat(FAMW),w=pick(pool),t=toneOf(w[1]),fam=famOf(w[1]);
+      let opts=[1,2,3,4];if(mm==='facil'){const o=pick(CONTRA[t]);opts=[t,o].sort()}
+      mc({sec:'tonos',autoplay:w[0],html:`<p class="es">¿Qué tono oyes?</p>${playBtns(w[0])}${cmpRow(fam)}`,opts:opts.map(i=>TN[i]),ans:TN[t],wide:mm==='facil',
+        explain:`<div class="mid"><span class="hz">${w[0]}</span> <span class="py">${w[1]}</span></div><div class="es">${w[2]} · ${TNAME[t]}</div>${toneSVG(t)}<div class="row"><button class="btn play" data-hum="${t}">🎵 Melodía del tono</button>${playBtns(w[0]).replace('<div class="row">','').replace(/<\/div><div class="hint".*$/,'')}</div>`})}
     else{const w=pick(TWO),py=w[1].match(/[^aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]*[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+(?:ng|n(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])|r(?![aeiou]))?/gi)||[];
       const combo=py.map(toneOf).slice(0,2),lab=c=>c.map(x=>x===5?'neutro':x+'.º').join(' + ');
       const set=new Set([lab(combo)]);while(set.size<4)set.add(lab([1+rnd(4),1+rnd(5)]));
