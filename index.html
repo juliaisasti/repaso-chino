@@ -368,6 +368,7 @@ svg.cont.mini{max-width:220px;margin:8px auto 4px}
 .t4 .blk{background:rgba(255,255,255,.7);border-radius:16px;padding:8px 10px;text-align:center}.t4 .cells{display:flex;gap:4px;justify-content:center}
 .t4 .c{display:flex;flex-direction:column;align-items:center;min-width:38px;padding:4px 2px;border-radius:10px;background:rgba(149,201,138,.25)}.t4 .c.z{opacity:.45}.t4 .c b{font-size:22px}.t4 .c span{font-size:15px}.t4 .c small{font-size:11px;opacity:.8}
 .t4 .lab{font-size:12px;margin-top:4px;opacity:.85}.t4 .rd{margin-top:4px;font-size:18px}.t4 .rd small{font-size:12px}
+.diag{background:rgba(255,255,255,.65);border-radius:14px;padding:8px 12px;margin:8px auto;max-width:620px}
 </style>
 </head>
 <body>
@@ -684,6 +685,13 @@ function typed(o){ // o:{sec,html,check(v),sol,explain,ph}
   $('#tf').onsubmit=e=>{e.preventDefault();if($('#fb').innerHTML)return;const v=$('#ti').value.trim();if(!v){$('#terr').textContent='Escribe tu respuesta antes de comprobar.';$('#ti').focus();return}$('#terr').textContent='';$('#ti').disabled=true;const ok=o.check(v);
     award(o.sec,ok);fb(ok,`<div class="mid">${o.sol}</div>${o.explain||''}`)};
 }
+
+/* diagnóstico de orden en Arma la frase */
+const CAT=t=>/^(今天|明天|昨天|后天|前天|早上|上午|中午|下午|晚上|周末|星期.|上个星期|这个星期|下个星期|现在|每天)$/.test(t)?'T':/^(我|你|他|她|我们|你们|他们|她们|老师|妈妈|爸爸|朋友)$/.test(t)?'S':/^(不|没|没有)$/.test(t)?'N':/^(想|要|会|能|可以|应该|喜欢)$/.test(t)?'A':/^(跟|和)$/.test(t)?'W':/^(去|在|来|到|回)$/.test(t)?'L':'';
+const ORDMSG={NA:'<b>不</b> va justo delante del verbo auxiliar: <b>不想</b>, <b>不要</b>, <b>不会</b>.',NW:'La negación va antes de <b>跟/和 + persona</b>: se niega todo el bloque → <b>不(想)跟他…</b>',AW:'El auxiliar (<b>想, 要, 会…</b>) va antes de <b>跟/和 + persona</b>: <b>想跟他…</b>',NL:'<b>不</b> va antes de <b>去/在/来</b>: <b>不去</b>, <b>不在</b>.',AL:'El auxiliar va antes de <b>去/在/来</b>: <b>想去…</b>',WL:'<b>跟/和 + persona</b> va antes de <b>去/在/来 + lugar</b>: <b>跟他去…</b>',SN:'El sujeto va antes de la negación: <b>我不…</b>',SA:'El sujeto va antes del auxiliar: <b>我想…</b>',TN:'El tiempo va al principio (antes o después del sujeto), nunca después de <b>不</b>.',TA:'El tiempo va al principio (antes o después del sujeto), nunca después del auxiliar.'};
+function diagOrder(got,tk){const pos=(arr,c)=>arr.findIndex(t=>CAT(t)===c),out=[];
+  for(const [a,b] of ['NA','NW','AW','NL','AL','WL','SN','SA','TN','TA']){const ga=pos(got,a),gb=pos(got,b);if(ga<0||gb<0||pos(tk,a)<0||pos(tk,b)<0)continue;if(ga>gb&&!out.length)out.push(ORDMSG[a+b])}
+  return out.length?`<p class="diag">🧩 ${out[0]}</p>`:`<p class="diag">🧩 Recuerda el orden: tiempo + sujeto + 不 + auxiliar + 跟 alguien + 去/在/来 + lugar + verbo + objeto.</p>`}
 function builder(o){ // o:{sec,html,tokens:[[hz,py]],extra:[[hz,py]]}
   const all=shuf(o.tokens.concat(o.extra||[]).map((t,i)=>({t,i})));let ans=[];
   const M=$('#ex');
@@ -698,7 +706,8 @@ function builder(o){ // o:{sec,html,tokens:[[hz,py]],extra:[[hz,py]]}
     $('#chk').onclick=()=>{if(!ans.length){$('#slots').querySelector('.hint').textContent='Primero pulsa las piezas en orden';return}const got=ans.map(x=>x.t[0]).join(''),tk=o.tokens.map(t=>t[0]),alt=/天|星期|周末|早上|中午|下午|晚上/.test(tk[0])&&tk.length>2?[tk[1],tk[0],...tk.slice(2)].join(''):null;const ok=got===tk.join('')||got===alt;
       M.querySelectorAll('.row button').forEach(b=>b.disabled=true);award(o.sec,ok);
       const full=o.tokens.map(t=>t[0]).join('');
-      fb(ok,`<div class="mid hz">${full}</div><div class="py">${o.tokens.map(t=>t[1]).join(' ')}</div>${playBtns(full)}${o.explain||''}`)};
+      const gotT=ans.map(x=>x.t[0]),tnote=alt?`<p class="note">El tiempo puede ir antes o después del sujeto: <span class="hz">${tk.join('')}</span> y <span class="hz">${alt}</span> valen las dos.</p>`:'';
+      fb(ok,`${ok?'':`<p class="note">Tu respuesta: <span class="hz">${got}</span></p>`}<div class="mid hz">${full}</div><div class="py">${o.tokens.map(t=>t[1]).join(' ')}</div>${ok?'':diagOrder(gotT,tk)}${tnote}${playBtns(full)}${o.explain||''}`)};
   }
   draw();
 }
