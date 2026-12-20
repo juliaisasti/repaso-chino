@@ -355,6 +355,10 @@ nav .scroll{scrollbar-width:none}nav .scroll::-webkit-scrollbar{display:none}
 .chip{border:0;background:rgba(255,255,255,.75);color:var(--fg);font:600 15px/1 'Hanken Grotesk',sans-serif;padding:8px 13px;border-radius:99px;cursor:pointer}
 .chip:hover{background:#fff}
 svg.cont.mini{max-width:220px;margin:8px auto 4px}
+
+.temas{justify-content:flex-start;margin:0 0 18px}
+.chip.on{background:var(--btn,#c9b8f6)}
+.chip small{opacity:.7;font-weight:500}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -388,6 +392,7 @@ svg.cont.mini{max-width:220px;margin:8px auto 4px}
 /* ---------- datos ---------- */
 const SECS=[
  ['inicio','家','Inicio','Tu día de repaso.'],
+ ['tarjetas','卡','Tarjetas','Vocabulario por temas, con repaso espaciado.'],
  ['tonos','声','Tonos de oído','Escucha y elige el tono.'],
  ['sonidos','音','Sonidos','Iniciales, finales y pares difíciles.'],
  ['pinyin','拼','Pinyin','Escribe pinyin, reglas y tildes.'],
@@ -395,7 +400,6 @@ const SECS=[
  ['fechas','日','Fechas','年, 月, 号 y 星期.'],
  ['frases','句','Arma la frase','Ordena las piezas.'],
  ['gramatica','语','Gramática','不, 吗, A不A, 的 y preguntas.'],
- ['tarjetas','卡','Tarjetas','Vocabulario con repaso espaciado.'],
  ['traduccion','译','Traducir a mano','Frases para escribir y mandar foto.']
 ];
 const TARGET={tonos:5,sonidos:5,pinyin:5,numeros:5,fechas:4,frases:4,gramatica:5,tarjetas:10,traduccion:1};
@@ -416,6 +420,7 @@ const RULES=[['j + ü','ju','Tras j, q, x la ü se escribe u, sin puntos.'],['q 
 const MARKQ=['hao3','liu2','gui4','xue2','dui4','huo3','jiu3','lü4','kou3','mei2','xie4','zuo4','shui3','niu2','lou2','guo2','jia1','tian1','xiong2','yue4','xiao3','huai4','qiu1','tou2'];
 
 const VOCAB=[
+['颜色','yánsè','color','color'],['什么颜色','shénme yánsè','¿qué color?','color'],['红色','hóngsè','rojo','color'],['黄色','huángsè','amarillo','color'],['蓝色','lánsè','azul','color'],['绿色','lǜsè','verde','color'],['白色','báisè','blanco','color'],['黑色','hēisè','negro','color'],['紫色','zǐsè','morado','color'],['粉色','fěnsè','rosa','color'],['橙色','chéngsè','naranja','color'],['灰色','huīsè','gris','color'],['棕色','zōngsè','marrón','color'],['咖啡色','kāfēisè','marrón (color café)','color'],['金色','jīnsè','dorado','color'],['银色','yínsè','plateado','color'],['深','shēn','oscuro (color)','color'],['浅','qiǎn','claro (color)','color'],
 ['我','wǒ','yo','pron'],['你','nǐ','tú','pron'],['他','tā','él','pron'],['她','tā','ella','pron'],['我们','wǒmen','nosotros','pron'],['你们','nǐmen','vosotros','pron'],['他们','tāmen','ellos','pron'],['她们','tāmen','ellas','pron'],
 ['是','shì','ser','verbo'],['不','bù','no','gram'],['吗','ma','partícula de pregunta','gram'],['的','de','partícula de posesión','gram'],['跟','gēn','con','gram'],['和','hé','y / con','gram'],
 ['去','qù','ir','verbo'],['在','zài','estar en','verbo'],['来','lái','venir','verbo'],['要','yào','querer, ir a','verbo'],['想','xiǎng','querer, apetecer','verbo'],['喝','hē','beber','verbo'],['吃','chī','comer','verbo'],['吃饭','chīfàn','comer (una comida)','verbo'],['买','mǎi','comprar','verbo'],['喜欢','xǐhuan','gustar','verbo'],['学习','xuéxí','estudiar','verbo'],['有','yǒu','tener, haber','verbo'],['叫','jiào','llamarse','verbo'],
@@ -834,7 +839,9 @@ R.sonidos=()=>shell('sonidos','Sonidos del pinyin','La tabla fonética para escu
 
 R.pinyin=()=>shell('pinyin','Pinyin','Escribe con números (hao3) o con tildes (hǎo). Para la ü usa v: lv4 = lǜ.',[['escribir','Escribe el pinyin'],['reglas','Reglas de escritura'],['tilde','¿Dónde va la tilde?']],'escribir',m=>{
   const go=()=>{
-    if(m==='escribir'){const w=pick(VOCAB.filter(v=>v[3]!=='num'));
+    if(m==='escribir'){const seen=VOCAB.filter(v=>v[3]!=='num'&&S.cards[v[0]]),tm=S.tema||'todo',pool=seen.filter(v=>inTema(v,tm)).length>=4?seen.filter(v=>inTema(v,tm)):seen;
+      if(pool.length<4){next=null;$('#ex').innerHTML=`<div class="q flip"><div class="mid">Primero repasa unas tarjetas</div><p class="es">Aquí practicas escribir el pinyin de las palabras que ya has visto en Tarjetas. Repasa al menos 4 y vuelve.</p><a class="btn main" href="#tarjetas" style="text-decoration:none">Ir a Tarjetas ${IC.next}</a></div>`;return}
+      const w=pick(pool);
       typed({sec:'pinyin',html:`<div class="mid">${w[2]}</div><div class="hz es" style="font-size:26px">${w[0]}</div>${playBtns(w[0])}`,ph:'ej. ni3 hao3',hint:'Neutro: sin número o con 5.',
         check:v=>norm(v)===norm(w[1]),sol:`<span class="py">${w[1]}</span>`})}
     else if(m==='reglas'){const r=pick(RULES);
@@ -876,14 +883,20 @@ R.gramatica=()=>shell('gramatica','Gramática','Rellena el hueco o elige la fras
     else{const o=pick(ORDER);mc({sec:'gramatica',wide:true,cls:'hz',html:`<div class="mid">${o[0]}</div>`,opts:shuf(o[1]),ans:o[1][0],explain:`<p>${o[2]}</p>${playBtns(o[1][0])}`})}};
   next=go;go()});
 
-R.tarjetas=()=>shell('tarjetas','Tarjetas de vocabulario','Repaso espaciado: lo que sabes vuelve cada vez más tarde; lo que no, vuelve hoy. Cuando me pases tu lista de verbos y vocabulario, la añado aquí.',[['py','Pinyin → español'],['zh','Caracteres → español'],['es','Español → chino']],'py',m=>{
-  const go=()=>{const k=today();const due=VOCAB.filter(v=>!S.cards[v[0]]||S.cards[v[0]].due<=k);
-    if(!due.length){next=null;$('#ex').innerHTML=`<div class="q flip"><div class="mid">Has repasado todas las tarjetas de hoy</div><p class="es">Vuelven mañana. Puedes seguir con otra sección.</p><a class="btn main" href="#inicio" style="text-decoration:none">Volver al inicio</a></div>`;return}
+
+const TEMAS=[['todo','Todo'],['color','Colores',['color']],['paises','Países e idiomas',['países','nac','idioma']],['lugar','Lugares',['lugar']],['cosa','Cosas',['cosa']],['comida','Comida y bebida',['comida','bebida']],['gente','Personas y familia',['gente']],['fecha','Tiempo y fechas',['fecha']],['saludo','Saludos',['saludo']],['verbo','Verbos',['verbo']],['adj','Adjetivos',['adj','grado']],['cuerpo','Cuerpo',['cuerpo']],['ocio','Ocio',['ocio']],['preg','Pronombres y preguntas',['pron','preg','gram']],['num','Números',['num']]];
+const inTema=(v,t)=>{const T=TEMAS.find(x=>x[0]===t);return !T||!T[2]||T[2].includes(v[3])};
+const temaRow=(cur,cnt)=>`<div class="cmp temas">${TEMAS.filter(t=>!t[2]||VOCAB.some(v=>t[2].includes(v[3]))).map(t=>`<button class="chip${t[0]===cur?' on':''}" data-tema="${t[0]}">${t[1]}${cnt?` <small>${cnt(t[0])}</small>`:''}</button>`).join('')}</div>`;
+R.tarjetas=()=>shell('tarjetas','Tarjetas de vocabulario','Elige un tema. Repaso espaciado: lo que sabes vuelve cada vez más tarde; lo que no, vuelve hoy. Las palabras que repases aquí pasan a la sección de Pinyin para que practiques escribirlas.',[['py','Pinyin → español'],['zh','Caracteres → español'],['es','Español → chino']],'py',m=>{
+  const go=()=>{const k=today(),tm=S.tema||'todo',isDue=v=>!S.cards[v[0]]||S.cards[v[0]].due<=k;const due=VOCAB.filter(v=>inTema(v,tm)&&isDue(v));
+    const bar=temaRow(tm,t=>VOCAB.filter(v=>inTema(v,t)&&isDue(v)).length);
+    const wire=()=>document.querySelectorAll('[data-tema]').forEach(b=>b.onclick=()=>{S.tema=b.dataset.tema;save();go()});
+    if(!due.length){next=null;$('#ex').innerHTML=`${bar}<div class="q flip"><div class="mid">Has repasado todas las tarjetas de ${tm==='todo'?'hoy':'este tema por hoy'}</div><p class="es">Vuelven mañana. Prueba otro tema o practica escribirlas en Pinyin.</p><a class="btn main" href="#pinyin" style="text-decoration:none">Ir a Pinyin</a></div>`;wire();return}
     const w=pick(due.slice(0,25)),c=S.cards[w[0]]||{box:0,due:k};
     const front=m==='zh'?`<div class="big hz">${w[0]}</div>`:m==='py'?`<div class="big" style="font-size:clamp(40px,7vw,72px)">${w[1]}</div>`:`<div class="mid">${w[2]}</div>`;
-    $('#ex').innerHTML=`<div class="card q"><div class="flip">${front}<div id="back" hidden><div class="mid hz">${w[0]}</div><div class="py">${w[1]}</div><div class="es">${w[2]}</div></div></div>
+    $('#ex').innerHTML=`${bar}<div class="card q"><div class="flip">${front}<div id="back" hidden><div class="mid hz">${w[0]}</div><div class="py">${w[1]}</div><div class="es">${w[2]}</div></div></div>
       <div class="row" id="b1"><button class="btn main" id="show">Mostrar</button></div><div class="row" id="b2" hidden><button class="btn" id="no">No lo sabía</button><button class="btn main" id="si">Lo sabía</button></div>
-      ${playBtns(w[0])}<p class="note">Quedan ${due.length} tarjetas para hoy.</p></div>`;
+      ${playBtns(w[0])}<p class="note">Quedan ${due.length} tarjetas para hoy${tm==='todo'?'':' en este tema'}.</p></div>`;wire();
     $('#show').onclick=()=>{$('#back').hidden=false;$('#b1').hidden=true;$('#b2').hidden=false;say(w[0]);$('#si').focus()};
     const iv=[0,1,2,4,7,15,30];
     $('#si').onclick=()=>{const b=Math.min(6,c.box+1);S.cards[w[0]]={box:b,due:addDays(k,iv[b])};award('tarjetas',true);go()};
