@@ -360,6 +360,7 @@ svg.cont.mini{max-width:220px;margin:8px auto 4px}
 .chip.on{background:var(--btn,#c9b8f6)}
 .chip small{opacity:.7;font-weight:500}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.ilu img{display:block;width:clamp(110px,18vw,160px);height:auto;margin:0 auto 10px;animation:iluIn .5s cubic-bezier(.34,1.56,.64,1)}@keyframes iluIn{from{transform:scale(.6);opacity:0}}
 </style>
 </head>
 <body>
@@ -693,6 +694,7 @@ function builder(o){ // o:{sec,html,tokens:[[hz,py]],extra:[[hz,py]]}
 }
 
 /* ---------- imágenes ---------- */
+const ILU={"颜色":"v001","什么颜色":"v002","红色":"v003","黄色":"v004","蓝色":"v005","绿色":"v006","白色":"v007","黑色":"v008","紫色":"v009","粉色":"v010","橙色":"v011","灰色":"v012","棕色":"v013","咖啡色":"v014","金色":"v015","银色":"v016","深":"v017","浅":"v018","饺子":"v019","包子":"v020","面条":"v021","面包":"v022","米饭":"v023","白饭":"v024","炒饭":"v025","汉堡":"v026","蔬菜":"v027","鱼":"v028","鸡蛋":"v029","沙拉":"v030","肉":"v031","鸡肉":"v032","牛肉":"v033","猪肉":"v034","羊肉":"v035","水果":"v036","苹果":"v037","西瓜":"v038","葡萄":"v039","甜点":"v040"};
 const IMG=n=>`<img src="${n}.png" alt="" loading="lazy">`;
 const OKS=['rana-mini','rana-feliz','rana-risa','rana-beso','rana-trebol','rana-grande','rana-sonrisa','kao-flor'],NOS=['rana-llora','rana-ko','rana-gotas'];
 const SECIMG={tonos:'rana-cascos',sonidos:'kao-pregunta',pinyin:'rana-feliz',numeros:'monedas',fechas:'sobre-rojo',frases:'mahjong',gramatica:'neko',tarjetas:'ficha',traduccion:'abanico'};
@@ -893,8 +895,9 @@ R.tarjetas=()=>shell('tarjetas','Tarjetas de vocabulario','Elige un tema. Repaso
     const wire=()=>document.querySelectorAll('[data-tema]').forEach(b=>b.onclick=()=>{S.tema=b.dataset.tema;save();go()});
     if(!due.length){next=null;$('#ex').innerHTML=`${bar}<div class="q flip"><div class="mid">Has repasado todas las tarjetas de ${tm==='todo'?'hoy':'este tema por hoy'}</div><p class="es">Vuelven mañana. Prueba otro tema o practica escribirlas en Pinyin.</p><a class="btn main" href="#pinyin" style="text-decoration:none">Ir a Pinyin</a></div>`;wire();return}
     const w=pick(due.slice(0,25)),c=S.cards[w[0]]||{box:0,due:k};
-    const front=m==='zh'?`<div class="big hz">${w[0]}</div>`:m==='py'?`<div class="big" style="font-size:clamp(40px,7vw,72px)">${w[1]}</div>`:`<div class="mid">${w[2]}</div>`;
-    $('#ex').innerHTML=`${bar}<div class="card q"><div class="flip">${front}<div id="back" hidden><div class="mid hz">${w[0]}</div><div class="py">${w[1]}</div><div class="es">${w[2]}</div></div></div>
+    const ilu=ILU[w[0]]?`<div class="ilu">${IMG(ILU[w[0]])}</div>`:'';
+    const front=m==='es'?ilu+`<div class="mid">${w[2]}</div>`:m==='zh'?`<div class="big hz">${w[0]}</div>`:m==='py'?`<div class="big" style="font-size:clamp(40px,7vw,72px)">${w[1]}</div>`:`<div class="mid">${w[2]}</div>`;
+    $('#ex').innerHTML=`${bar}<div class="card q"><div class="flip">${front}<div id="back" hidden>${m!=='es'?ilu:''}<div class="mid hz">${w[0]}</div><div class="py">${w[1]}</div><div class="es">${w[2]}</div></div></div>
       <div class="row" id="b1"><button class="btn main" id="show">Mostrar</button></div><div class="row" id="b2" hidden><button class="btn" id="no">No lo sabía</button><button class="btn main" id="si">Lo sabía</button></div>
       ${playBtns(w[0])}<p class="note">Quedan ${due.length} tarjetas para hoy${tm==='todo'?'':' en este tema'}.</p></div>`;wire();
     $('#show').onclick=()=>{$('#back').hidden=false;$('#b1').hidden=true;$('#b2').hidden=false;say(w[0]);$('#si').focus()};
