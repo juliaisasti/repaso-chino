@@ -369,6 +369,7 @@ svg.cont.mini{max-width:220px;margin:8px auto 4px}
 .t4 .c{display:flex;flex-direction:column;align-items:center;min-width:38px;padding:4px 2px;border-radius:10px;background:rgba(149,201,138,.25)}.t4 .c.z{opacity:.45}.t4 .c b{font-size:22px}.t4 .c span{font-size:15px}.t4 .c small{font-size:11px;opacity:.8}
 .t4 .lab{font-size:12px;margin-top:4px;opacity:.85}.t4 .rd{margin-top:4px;font-size:18px}.t4 .rd small{font-size:12px}
 .diag{background:rgba(255,255,255,.65);border-radius:14px;padding:8px 12px;margin:8px auto;max-width:620px}
+.opts .opy{display:block;font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:14px;font-weight:500;opacity:.75;margin-top:2px}.qpy{font-size:18px!important;margin-top:4px}.sol{margin:6px 0 8px}.sol .mid{margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -542,6 +543,8 @@ const GRAM=[
 ['你家远___远？','¿Tu casa está lejos o no?',['不','吗','很','的'],'不','A不A también funciona con adjetivos: 远不远.'],
 ['你忙___？','¿Estás ocupada?',['吗','很','太','的'],'吗','En la pregunta con 吗 no hace falta 很.']
 ];
+const GPY={"___是你的朋友？":"___ shì nǐ de péngyou?","___是学生。":"___ shì xuésheng.","___是老师。":"___ shì lǎoshī.","不":"bù","不我想跟他喝咖啡。":"Bù wǒ xiǎng gēn tā hē kāfēi.","不是":"bù shì","为什么":"wèi shénme","也":"yě","什么":"shénme","什么时候去你北京？":"Shénme shíhou qù nǐ Běijīng?","今天___冷。":"Jīntiān ___ lěng.","今天很热。":"Jīntiān hěn rè.","今天是热。":"Jīntiān shì rè.","今天晚上我不在家。":"Jīntiān wǎnshang wǒ bù zài jiā.","今天晚上我在不家。":"Jīntiān wǎnshang wǒ zài bù jiā.","今天热很。":"Jīntiān rè hěn.","他们":"tāmen","他是我___老师。":"Tā shì wǒ ___ lǎoshī.","他的车___贵。":"Tā de chē ___ guì.","你___不喝咖啡？":"Nǐ ___ bù hē kāfēi?","你___去学校？":"Nǐ ___ qù xuéxiào?","你___时候去中国？":"Nǐ ___ shíhou qù Zhōngguó?","你什么时候去北京？":"Nǐ shénme shíhou qù Běijīng?","你们":"nǐmen","你们学校有___学生？":"Nǐmen xuéxiào yǒu ___ xuésheng?","你去___？":"Nǐ qù ___?","你去什么时候北京？":"Nǐ qù shénme shíhou Běijīng?","你去北京什么时候？":"Nǐ qù Běijīng shénme shíhou?","你叫___名字？":"Nǐ jiào ___ míngzi?","你喜欢___个老师？":"Nǐ xǐhuan ___ ge lǎoshī?","你喝___喝咖啡？":"Nǐ hē ___ hē kāfēi?","你家远___远？":"Nǐ jiā yuǎn ___ yuǎn?","你忙___？":"Nǐ máng ___?","你是___学生？":"Nǐ shì ___ xuésheng?","你是中国人___？":"Nǐ shì Zhōngguórén ___?","你有___个中国朋友？":"Nǐ yǒu ___ ge Zhōngguó péngyou?","几":"jǐ","吗":"ma","和":"hé","哪":"nǎ","哪儿":"nǎr","多少":"duōshao","太":"tài","她们":"tāmen","好":"hǎo","家的我朋友":"jiā de wǒ péngyou","很":"hěn","很今天热。":"Hěn jīntiān rè.","怎么":"zěnme","我___是老师。":"Wǒ ___ shì lǎoshī.","我___累。":"Wǒ ___ lèi.","我___饿！":"Wǒ ___ è!","我不___。":"Wǒ bù ___.","我不今天晚上在家。":"Wǒ bù jīntiān wǎnshang zài jiā.","我不想喝咖啡跟他。":"Wǒ bù xiǎng hē kāfēi gēn tā.","我不想跟他喝咖啡。":"Wǒ bù xiǎng gēn tā hē kāfēi.","我们":"wǒmen","我们去我妈妈家吃饭星期六。":"Wǒmen qù wǒ māma jiā chī fàn xīngqīliù.","我们星期六吃饭我妈妈家去。":"Wǒmen xīngqīliù chī fàn wǒ māma jiā qù.","我在家不今天晚上。":"Wǒ zài jiā bù jīntiān wǎnshang.","我想不跟他喝咖啡。":"Wǒ xiǎng bù gēn tā hē kāfēi.","我明天___朋友去北京。":"Wǒ míngtiān ___ péngyou qù Běijīng.","我朋友的家":"wǒ péngyou de jiā","我的家朋友":"wǒ de jiā péngyou","我要明天去北京跟朋友。":"Wǒ yào míngtiān qù Běijīng gēn péngyou.","我跟朋友明天要北京去。":"Wǒ gēn péngyou míngtiān yào Běijīng qù.","明天我___要去。":"Míngtiān wǒ ___ yào qù.","明天我去北京要跟朋友。":"Míngtiān wǒ qù Běijīng yào gēn péngyou.","明天我要跟朋友去北京。":"Míngtiān wǒ yào gēn péngyou qù Běijīng.","星期六我们去我妈妈家吃饭。":"Xīngqīliù wǒmen qù wǒ māma jiā chī fàn.","星期六我们吃饭去我妈妈家。":"Xīngqīliù wǒmen chī fàn qù wǒ māma jiā.","是":"shì","朋友家的我":"péngyou jiā de wǒ","汉语___难了！":"Hànyǔ ___ nán le!","的":"de","累":"lèi","谁":"shéi","跟":"gēn","非常":"fēicháng","饺子___好吃。":"Jiǎozi ___ hǎochī."};
+const gpy=t=>GPY[t]||'';
 const ORDER=[
 ['Hoy hace mucho calor.',['今天很热。','今天是热。','今天热很。','很今天热。'],'Sujeto + 很 + adjetivo, sin 是.'],
 ['Mañana quiero ir con mi amigo a Pekín.',['明天我要跟朋友去北京。','我要明天去北京跟朋友。','明天我去北京要跟朋友。','我跟朋友明天要北京去。'],'Tiempo + sujeto + auxiliar + 跟 alguien + 去 + lugar.'],
@@ -669,7 +672,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(
 /* ---------- componentes ---------- */
 let next=null;
 function mc(o){ // o:{sec,html,opts,ans,explain,wide,autoplay}
-  const M=$('#ex');M.innerHTML=`<div class="q">${o.html}<div class="opts${o.wide?' wide':''}">${o.opts.map((x,i)=>`<button data-i="${i}" class="${o.cls||''}">${x}</button>`).join('')}</div><div id="fb"></div></div>`;
+  const M=$('#ex');M.innerHTML=`<div class="q">${o.html}<div class="opts${o.wide?' wide':''}">${o.opts.map((x,i)=>`<button data-i="${i}" class="${o.cls||''}">${o.lab?o.lab(x):x}</button>`).join('')}</div><div id="fb"></div></div>`;
   M.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(M.dataset.done)return;M.dataset.done=1;
     const ok=o.opts[b.dataset.i]===o.ans;b.classList.add(ok?'ok':'no');
     if(!ok)M.querySelectorAll('.opts button').forEach(x=>{if(o.opts[x.dataset.i]===o.ans)x.classList.add('ok')});
@@ -923,9 +926,11 @@ R.frases=()=>shell('frases','Arma la frase','El orden completo: tiempo + sujeto 
     builder({sec:'frases',html:`<div class="mid">${s[0]}</div>`,tokens:s[1]})};next=go;go()});
 
 R.gramatica=()=>shell('gramatica','Gramática','Rellena el hueco o elige la frase bien ordenada.',[['hueco','Rellena el hueco'],['orden','¿Cuál está bien?']],'hueco',m=>{
-  const go=()=>{if(m==='hueco'){const g=pick(GRAM);
-      mc({sec:'gramatica',cls:'hz',html:`<div class="mid hz">${g[0]}</div><div class="es">${g[1]}</div>`,opts:shuf(g[2]),ans:g[3],explain:`<div class="mid hz">${g[0].replace('___',g[3])}</div><p>${g[4]}</p>`})}
-    else{const o=pick(ORDER);mc({sec:'gramatica',wide:true,cls:'hz',html:`<div class="mid">${o[0]}</div>`,opts:shuf(o[1]),ans:o[1][0],explain:`<p>${o[2]}</p>${playBtns(o[1][0])}`})}};
+  const lab=x=>`${x}<span class="opy">${gpy(x)}</span>`;
+  const sol=(hz,py,es)=>`<div class="sol"><div class="mid hz">${hz}</div><div class="py">${py}</div><div class="es">${es}</div></div>`;
+  const go=()=>{if(m==='hueco'){const g=pick(GRAM),full=g[0].replace('___',g[3]),fpy=gpy(g[0]).replace('___',gpy(g[3]));
+      mc({sec:'gramatica',cls:'hz',lab,html:`<div class="mid hz">${g[0]}</div><div class="py qpy">${gpy(g[0])}</div><div class="es">${g[1]}</div>`,opts:shuf(g[2]),ans:g[3],explain:sol(full,fpy,g[1])+`<p>${g[4]}</p>${playBtns(full)}`})}
+    else{const o=pick(ORDER);mc({sec:'gramatica',wide:true,cls:'hz',lab,html:`<div class="mid">${o[0]}</div><p class="note">Elige la frase en chino que dice esto.</p>`,opts:shuf(o[1]),ans:o[1][0],explain:sol(o[1][0],gpy(o[1][0]),o[0])+`<p>${o[2]}</p>${playBtns(o[1][0])}`})}};
   next=go;go()});
 
 
