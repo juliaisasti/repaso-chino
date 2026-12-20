@@ -370,6 +370,7 @@ svg.cont.mini{max-width:220px;margin:8px auto 4px}
 .t4 .lab{font-size:12px;margin-top:4px;opacity:.85}.t4 .rd{margin-top:4px;font-size:18px}.t4 .rd small{font-size:12px}
 .diag{background:rgba(255,255,255,.65);border-radius:14px;padding:8px 12px;margin:8px auto;max-width:620px}
 .opts .opy{display:block;font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:14px;font-weight:500;opacity:.75;margin-top:2px}.qpy{font-size:18px!important;margin-top:4px}.sol{margin:6px 0 8px}.sol .mid{margin-bottom:2px}
+.trr{margin:8px 0 0;padding:10px 14px;border-radius:16px;font-size:16px;background:#fff}.trr.ok{background:#dff0cf}.trr.tono{background:#fff1c2}.trr.no{background:#ffdcd8}.trr .note{margin:2px 0}.btn.mini{font-size:14px;padding:6px 12px;min-height:0;margin-top:6px}.trf input{flex:1;min-width:200px}
 </style>
 </head>
 <body>
@@ -410,7 +411,7 @@ const SECS=[
  ['fechas','日','Fechas','年, 月, 号 y 星期.'],
  ['frases','句','Arma la frase','Ordena las piezas.'],
  ['gramatica','语','Gramática','不, 吗, A不A, 的 y preguntas.'],
- ['traduccion','译','Traducir a mano','Frases para escribir y mandar foto.']
+ ['traduccion','译','Traducción','Traduce frases y se corrigen solas.']
 ];
 const TARGET={tonos:5,sonidos:5,pinyin:5,numeros:5,fechas:4,frases:4,gramatica:5,tarjetas:30,traduccion:1};
 const GOAL=150,NSEC=9,BONUS=100,NEWRULES='2026-12-16';
@@ -963,16 +964,35 @@ R.traduccion=()=>{
   function newSet(day,n){const r=seeded([...day].reduce((a,c)=>a+c.charCodeAt(0),0)+(n||0)*97);
     const idx=[];while(idx.length<5){const i=Math.floor(r()*SENT.length);if(!idx.includes(i))idx.push(i)}
     const o=rdate();S.trSet={day,n:n||0,idx,date:o,num:rnum(),done:false};save()}
-  function draw(){const t=S.trSet,items=t.idx.map(i=>{const s=SENT[i];return[s[0],s[1].map(x=>x[0]).join(''),s[1].map(x=>x[1]).join(' ')]});
-    const z=dzh(t.date);items.push([des(t.date).replace(/^./,c=>c.toUpperCase())+'.',z.join(''),z.map(tpy).join(' ')]);
-    items.push(['El número '+fmt(t.num)+'.',zh(t.num),npy(zh(t.num))]);
-    const txt=items.map((x,i)=>(i+1)+'. '+x[0]).join('\n');
-    $('#main').innerHTML=`<h2>Traducir a mano</h2><p class="sub">Coge papel y escribe cada frase en pinyin con tildes (y en caracteres si te animas). Cuando acabes, hazle una foto y mándamela en el chat para que te la corrija. Después puedes mirar las soluciones.</p>
-      <div class="box" id="trb"><ol class="tr">${items.map(x=>`<li>${x[0]}<div class="sol"><span class="hz">${x[1]}</span><br><span class="py">${x[2]}</span></div></li>`).join('')}</ol>
-      <div class="row" style="justify-content:flex-start"><button class="btn" id="copy">Copiar frases</button><button class="btn" id="sol">Ver soluciones</button><button class="btn main" id="hecho" ${t.done?'disabled':''}>${t.done?'Hecho: +30':'Ya las he escrito (+30)'}</button><button class="btn" id="otra">Otra tanda</button></div><div class="hint" id="cmsg"></div></div>`;
-    $('#copy').onclick=()=>{navigator.clipboard.writeText(txt).then(()=>$('#cmsg').textContent='Copiadas.').catch(()=>$('#cmsg').textContent='No se pudo copiar; selecciona el texto a mano.')};
-    $('#sol').onclick=()=>{const b=$('#trb');b.classList.toggle('showsol');$('#sol').textContent=b.classList.contains('showsol')?'Ocultar soluciones':'Ver soluciones'};
-    $('#hecho').onclick=()=>{if(S.trSet.done)return;S.trSet.done=true;award('traduccion',true,30);draw()};
+  const TIME=/天|星期|周末|早上|中午|下午|晚上/;
+  const strip=x=>x.replace(/[\s。，、？！?!.,¡¿]/g,'');
+  const base=x=>norm(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  function check(u,it){u=u.trim();if(!u)return null;
+    if(/[\u4e00-\u9fff]/.test(u)){const g=strip(u);return it.hz.some(h=>strip(h)===g)?'ok':'no'}
+    if(it.py.some(q=>norm(q)===norm(u)))return 'ok';
+    if(it.py.some(q=>base(q)===base(u)))return 'tono';
+    return 'no'}
+  function draw(){const t=S.trSet;t.ans=t.ans||{};t.res=t.res||{};
+    const items=t.idx.map(i=>{const s=SENT[i],tk=s[1],hz=tk.map(x=>x[0]).join(''),py=tk.map(x=>x[1]).join(' ');
+      const it={es:s[0],hz:[hz],py:[py],sol:[hz,py]};
+      if(TIME.test(tk[0][0])&&tk.length>2){const a=[tk[1],tk[0],...tk.slice(2)];it.hz.push(a.map(x=>x[0]).join(''));it.py.push(a.map(x=>x[1]).join(' '));it.alt=it.hz[1]}
+      return it});
+    const z=dzh(t.date),zp=z.map(tpy).join(' ');items.push({es:des(t.date).replace(/^./,c=>c.toUpperCase())+'.',hz:[z.join('')],py:[zp],sol:[z.join(''),zp]});
+    const nz=zh(t.num);items.push({es:'El número '+fmt(t.num)+'.',hz:[nz],py:[npy(nz)],sol:[nz,npy(nz)]});
+    const nOk=items.filter((x,i)=>t.res[i]==='ok'||t.res[i]==='yo').length,nDone=items.filter((x,i)=>t.res[i]).length;
+    const resH=(it,i)=>{const r=t.res[i];if(!r)return'';
+      const msg={ok:'✓ ¡Bien!',yo:'✓ La das por buena',tono:'Casi: las palabras están bien, revisa los tonos',no:'No es exactamente así'}[r];
+      return `<div class="trr ${r==='ok'||r==='yo'?'ok':r}"><b>${msg}</b>${r==='ok'||r==='yo'?'':`<div class="note">Tu respuesta: ${esc(t.ans[i]||'')}</div>`}
+        <div><span class="hz">${it.sol[0]}</span> · <span class="py">${it.sol[1]}</span></div>${it.alt?`<div class="note">También vale: <span class="hz">${it.alt}</span> · ${it.py[1]}</div>`:''}
+        ${r==='no'||r==='tono'?`<button class="btn mini" data-yo="${i}">Creo que la mía también vale</button>`:''}</div>`};
+    $('#main').innerHTML=`<h2>Traducción</h2><p class="sub">Traduce cada frase al chino. Escríbela en pinyin (con tildes o con números: ni3 hao3) o en caracteres, y pulsa Comprobar: se corrige sola. Si prefieres, escríbela antes en papel y luego pásala aquí.</p>
+      <div class="box" id="trb"><p class="note" style="margin-top:0">${nDone} / ${items.length} comprobadas · ${nOk} bien</p><ol class="tr">${items.map((it,i)=>`<li>${it.es}
+        <form class="row trf" data-i="${i}" style="justify-content:flex-start;margin:6px 0 0"><input type="text" autocomplete="off" spellcheck="false" placeholder="pinyin o caracteres" value="${esc(t.ans[i]||'')}" ${t.res[i]==='ok'||t.res[i]==='yo'?'disabled':''}><button class="btn main" ${t.res[i]==='ok'||t.res[i]==='yo'?'disabled':''}>Comprobar</button></form><div id="trr${i}">${resH(it,i)}</div></li>`).join('')}</ol>
+      <div class="row" style="justify-content:flex-start"><button class="btn" id="sol">Rendirme: ver soluciones</button><button class="btn" id="otra">Otra tanda</button></div><div class="hint" id="cmsg">${t.done?'Tanda terminada: +30':'Al comprobar todas las frases ganas +30.'}</div></div>`;
+    const finish=()=>{if(!t.done&&items.every((x,i)=>t.res[i])){t.done=true;award('traduccion',true,30)}save();draw()};
+    document.querySelectorAll('.trf').forEach(f=>f.onsubmit=e=>{e.preventDefault();const i=+f.dataset.i,v=f.querySelector('input').value,r=check(v,items[i]);if(!r){f.querySelector('input').focus();return}t.ans[i]=v;t.res[i]=r;finish();const nx=document.querySelector('.trf input:not([disabled])');if(nx)nx.focus({preventScroll:true})});
+    document.querySelectorAll('[data-yo]').forEach(b=>b.onclick=()=>{t.res[+b.dataset.yo]='yo';finish()});
+    $('#sol').onclick=()=>{items.forEach((x,i)=>{if(!t.res[i]){t.ans[i]=t.ans[i]||'';t.res[i]='no'}});finish()};
     $('#otra').onclick=()=>{newSet(k,(S.trSet.n||0)+1);draw()};}
   draw();
 };
