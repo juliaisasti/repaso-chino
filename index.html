@@ -404,9 +404,12 @@ const SECS=[
  ['gramatica','语','Gramática','不, 吗, A不A, 的 y preguntas.'],
  ['traduccion','译','Traducir a mano','Frases para escribir y mandar foto.']
 ];
-const TARGET={tonos:5,sonidos:5,pinyin:5,numeros:5,fechas:4,frases:4,gramatica:5,tarjetas:10,traduccion:1};
+const TARGET={tonos:5,sonidos:5,pinyin:5,numeros:5,fechas:4,frases:4,gramatica:5,tarjetas:30,traduccion:1};
 const GOAL=150,NSEC=9,BONUS=100,NEWRULES='2026-12-16';
-const secDone=(k,s)=>((S.done[k]||{})[s]||0)>=TARGET[s];
+const secDone=(k,s)=>((S.done[k]||{})[s]||0)>=TARGET[s]&&(s!=='tarjetas'||temasLeft(k).length===0);
+const temaOf=v=>{const T=TEMAS.find(t=>t[2]&&t[2].includes(v[3]));return T?T[0]:'otros'};
+const temasHoy=k=>(S.tt&&S.tt[k])||{};
+function temasLeft(k){const tt=temasHoy(k);return TEMAS.filter(t=>t[2]&&!tt[t[0]]&&VOCAB.some(v=>t[2].includes(v[3])&&(!S.cards[v[0]]||S.cards[v[0]].due<=k||(S.cards[v[0]].seen||'')===k))).map(t=>t[0])}
 const secsDone=k=>Object.keys(TARGET).filter(s=>secDone(k,s)).length;
 const fullDay=k=>secsDone(k)>=NSEC||(S.full&&S.full[k])||(k<NEWRULES&&(S.days[k]||0)>=GOAL);
 let lastPts=10;
@@ -623,7 +626,7 @@ function head(){const k=today(),n=secsDone(k);$('#sToday').textContent=n;$('#sGo
   $('#sTotal').textContent=S.total;$('#sLevel').textContent=1+Math.floor(S.total/500);$('#goalBar').style.width=Math.min(100,n/NSEC*100)+'%'}
 function toast(msg){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=`<img src="neko.png" alt=""><div>${msg}</div>`;document.body.appendChild(t);setTimeout(()=>t.remove(),4500)}
 function award(sec,ok,pts){const k=today(),wasDone=secDone(k,sec),wasFull=secsDone(k)>=NSEC;S.done[k]=S.done[k]||{};S.done[k][sec]=(S.done[k][sec]||0)+1;
-  S.pts[k]=S.pts[k]||{};const cap=Math.max(30,TARGET[sec]*10);lastPts=0;
+  S.pts[k]=S.pts[k]||{};const cap=sec==='tarjetas'?150:Math.max(30,TARGET[sec]*10);lastPts=0;
   if(ok){const got=S.pts[k][sec]||0;lastPts=Math.max(0,Math.min(pts||10,cap-got));S.pts[k][sec]=got+lastPts;S.total+=lastPts;S.days[k]=(S.days[k]||0)+lastPts}
   if(!wasDone&&secDone(k,sec)){const n=secsDone(k);
     if(n>=NSEC&&!wasFull){S.full[k]=1;S.total+=BONUS;S.days[k]=(S.days[k]||0)+BONUS;setTimeout(()=>toast(`<b>¡Ronda completa!</b>Has pasado por las ${NSEC} secciones: +${BONUS} puntos y un día más de racha.`),600)}
@@ -892,10 +895,12 @@ const inTema=(v,t)=>{const T=TEMAS.find(x=>x[0]===t);return !T||!T[2]||T[2].incl
 const temaRow=(cur,cnt)=>`<div class="cmp temas">${TEMAS.filter(t=>!t[2]||VOCAB.some(v=>t[2].includes(v[3]))).map(t=>`<button class="chip${t[0]===cur?' on':''}" data-tema="${t[0]}">${t[1]}${cnt?` <small>${cnt(t[0])}</small>`:''}</button>`).join('')}</div>`;
 R.tarjetas=()=>shell('tarjetas','Tarjetas de vocabulario','Elige un tema. Repaso espaciado: lo que sabes vuelve cada vez más tarde; lo que no, vuelve hoy. Las palabras que repases aquí pasan a la sección de Pinyin para que practiques escribirlas.',[['py','Pinyin → español'],['zh','Caracteres → español'],['es','Español → chino']],'py',m=>{
   const go=()=>{const k=today(),tm=S.tema||'todo',isDue=v=>!S.cards[v[0]]||S.cards[v[0]].due<=k;const due=VOCAB.filter(v=>inTema(v,tm)&&isDue(v));
-    const bar=temaRow(tm,t=>VOCAB.filter(v=>inTema(v,t)&&isDue(v)).length);
+    const tl=temasLeft(k),nT=TEMAS.filter(t=>t[2]&&VOCAB.some(v=>t[2].includes(v[3]))).length,dn=(S.done[k]||{}).tarjetas||0;
+    const bar=temaRow(tm,t=>(t!=='todo'&&temasHoy(k)[t]?'✓ ':'')+VOCAB.filter(v=>inTema(v,t)&&isDue(v)).length)+`<p class="note" style="margin:6px 0 0">Objetivo de hoy: ${Math.min(dn,TARGET.tarjetas)} / ${TARGET.tarjetas} tarjetas · temas tocados ${nT-tl.length} / ${nT}${tl.length&&dn>=TARGET.tarjetas?' · te falta: '+tl.map(t=>TEMAS.find(x=>x[0]===t)[1]).join(', '):''}</p>`;
     const wire=()=>document.querySelectorAll('[data-tema]').forEach(b=>b.onclick=()=>{S.tema=b.dataset.tema;save();go()});
     if(!due.length){next=null;$('#ex').innerHTML=`${bar}<div class="q flip"><div class="mid">Has repasado todas las tarjetas de ${tm==='todo'?'hoy':'este tema por hoy'}</div><p class="es">Vuelven mañana. Prueba otro tema o practica escribirlas en Pinyin.</p><a class="btn main" href="#pinyin" style="text-decoration:none">Ir a Pinyin</a></div>`;wire();return}
-    due.slice(0,25).forEach(v=>{const id=ILU[v[0]];if(id&&!iluPre[id]){iluPre[id]=new Image();iluPre[id].src=''+id+'.webp'}});const w=pick(due.slice(0,25)),c=S.cards[w[0]]||{box:0,due:k};
+    due.slice(0,25).forEach(v=>{const id=ILU[v[0]];if(id&&!iluPre[id]){iluPre[id]=new Image();iluPre[id].src=''+id+'.webp'}});let pool=due.slice(0,25);if(tm==='todo'){const tt=temasHoy(k),by={};due.forEach(v=>{const t=temaOf(v);(by[t]=by[t]||[]).push(v)});const ts=Object.keys(by).sort((a,b)=>(tt[a]||0)-(tt[b]||0)||Math.random()-.5);if(ts.length)pool=by[ts[0]].slice(0,25)}
+    const w=pick(pool),c=S.cards[w[0]]||{box:0,due:k};const mark=()=>{S.tt=S.tt||{};S.tt[k]=S.tt[k]||{};const t=temaOf(w);S.tt[k][t]=(S.tt[k][t]||0)+1};
     const ilu=ILU[w[0]]?`<div class="ilu"><img src="${ILU[w[0]]}.webp" alt="" decoding="async"></div>`:'';
     const front=m==='es'?ilu+`<div class="mid">${w[2]}</div>`:m==='zh'?`<div class="big hz">${w[0]}</div>`:m==='py'?`<div class="big" style="font-size:clamp(40px,7vw,72px)">${w[1]}</div>`:`<div class="mid">${w[2]}</div>`;
     $('#ex').innerHTML=`${bar}<div class="card q"><div class="flip"><div id="front">${front}</div><div id="back" hidden>${m!=='es'?ilu:''}<div class="mid hz">${w[0]}</div><div class="py">${w[1]}</div><div class="es">${w[2]}</div></div></div>
@@ -903,8 +908,8 @@ R.tarjetas=()=>shell('tarjetas','Tarjetas de vocabulario','Elige un tema. Repaso
       ${playBtns(w[0])}<p class="note">Quedan ${due.length} tarjetas para hoy${tm==='todo'?'':' en este tema'}.</p></div>`;wire();
     $('#show').onclick=()=>{$('#back').hidden=false;$('#front').style.visibility='hidden';$('#b1').hidden=true;$('#b2').hidden=false;say(w[0]);$('#si').focus({preventScroll:true})};
     const iv=[0,1,2,4,7,15,30];
-    $('#si').onclick=()=>{const b=Math.min(6,c.box+1);S.cards[w[0]]={box:b,due:addDays(k,iv[b])};award('tarjetas',true);go()};
-    $('#no').onclick=()=>{S.cards[w[0]]={box:0,due:k};award('tarjetas',false);go()};};
+    $('#si').onclick=()=>{const b=Math.min(6,c.box+1);mark();S.cards[w[0]]={box:b,due:addDays(k,iv[b]),seen:k};award('tarjetas',true);go()};
+    $('#no').onclick=()=>{mark();S.cards[w[0]]={box:0,due:k,seen:k};award('tarjetas',false);go()};};
   next=go;go()});
 
 function seeded(seed){let s=seed;return()=>{s=(s*9301+49297)%233280;return s/233280}}
