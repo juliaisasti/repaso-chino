@@ -362,6 +362,12 @@ svg.cont.mini{max-width:220px;margin:8px auto 4px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .flip{display:grid;place-items:center}.flip>#front,.flip>#back{grid-area:1/1}#back[hidden]{display:block!important;visibility:hidden}
 .ilu img{display:block;height:clamp(110px,16vw,150px);width:auto;max-width:100%;margin:0 auto 10px;animation:iluIn .5s cubic-bezier(.34,1.56,.64,1)}@keyframes iluIn{from{transform:scale(.6);opacity:0}}
+.tips{text-align:left;background:rgba(255,255,255,.6);border-radius:18px;padding:10px 16px;margin:0 0 14px;font-size:15px}.tips summary{cursor:pointer;font-weight:700}.tips ol{margin:8px 0 2px;padding-left:20px;line-height:1.55}.tips li{margin:4px 0}
+.pista{background:rgba(255,255,255,.65);border-radius:16px;padding:8px 14px;margin:8px auto 0;max-width:560px}.pista .big4{font-size:1.3em;letter-spacing:.04em}.pista .mk{color:#a91f24}
+.t4{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:6px;margin:12px 0}.t4 .sep{align-self:center;font-size:28px;opacity:.35}
+.t4 .blk{background:rgba(255,255,255,.7);border-radius:16px;padding:8px 10px;text-align:center}.t4 .cells{display:flex;gap:4px;justify-content:center}
+.t4 .c{display:flex;flex-direction:column;align-items:center;min-width:38px;padding:4px 2px;border-radius:10px;background:rgba(149,201,138,.25)}.t4 .c.z{opacity:.45}.t4 .c b{font-size:22px}.t4 .c span{font-size:15px}.t4 .c small{font-size:11px;opacity:.8}
+.t4 .lab{font-size:12px;margin-top:4px;opacity:.85}.t4 .rd{margin-top:4px;font-size:18px}.t4 .rd small{font-size:12px}
 </style>
 </head>
 <body>
@@ -860,13 +866,37 @@ R.pinyin=()=>shell('pinyin','Pinyin','Escribe con números (hao3) o con tildes (
         explain:`<p>La tilde va en la a o la e si las hay; en ou, sobre la o; si no, sobre la última vocal (iu → u, ui → i).</p>`})}};
   next=go;go()});
 
+
+/* ayuda de números: bloques de 4 */
+const UNI=[['千','qiān'],['百','bǎi'],['十','shí'],['','']],BIG=[['亿','yì','cien millones'],['万','wàn','diez mil'],['','','unidades']];
+function tabla(n){const g=groups(n),L=BIG.slice(3-g.length);
+  return`<div class="t4">${g.map((b,i)=>{const v=+b,pad=b.padStart(4,'0'),first=i===0;
+    const cells=[...pad].map((d,j)=>first&&j<4-b.length?'':`<div class="c${d==='0'?' z':''}"><b>${d}</b><span class="hz">${UNI[j][0]||'·'}</span><small>${UNI[j][1]||'unid.'}</small></div>`).join('');
+    const rd=v?g4(v):'';
+    return`<div class="blk"><div class="cells">${cells}</div><div class="lab">${L[i][0]?`<span class="hz">${L[i][0]}</span> ${L[i][1]} · ${L[i][2]}`:'unidades'}</div><div class="rd">${v?`<span class="hz">${rd}${L[i][0]}</span><br><small>${npy(rd+L[i][0])}</small>`:'<small>bloque vacío: no se lee</small>'}</div></div>`}).join('<div class="sep">|</div>')}</div>`}
+function pistaN(n,dir){const g=groups(n);
+  if(dir==='es')return`<p>Pon una barra cada <b>4 cifras</b> empezando por la derecha: <b class="big4">${g.join(' | ')}</b></p><p>${g.length===3?'El primer bloque lleva <b>亿</b>, el segundo <b>万</b> y el último va solo.':g.length===2?'El primer bloque lleva <b>万</b> detrás y el segundo va solo.':'Solo hay un bloque: se lee con 千 · 百 · 十.'} Dentro de cada bloque: <b>千 qiān · 百 bǎi · 十 shí</b> (Quiero Bailar Salsa).</p>`;
+  const z=zh(n).replace(/(亿|万)/g,'<b class="mk">$1</b> | ');
+  return`<p>Busca <b>亿</b> y <b>万</b>: cortan el número en bloques de 4 cifras.</p><div class="mid hz">${z}</div><p>Escribe cada bloque con 4 cifras (rellena con 0 lo que no se dice) y únelos.</p>`}
+const TIPS=`<details class="tips"${'${S.numTips?" open":""}'}><summary>📘 Cómo leer los números</summary>
+<ol><li><b>Agrupa de 4 en 4</b> desde la derecha (en español agrupamos de 3): 3.506.200 → <b>350 | 6200</b>.</li>
+<li>Dentro de cada bloque, de izquierda a derecha: <b>千 qiān</b> (mil) · <b>百 bǎi</b> (cien) · <b>十 shí</b> (diez) · unidades. Truco: <b>Q</b>uiero <b>B</b>ailar <b>S</b>alsa.</li>
+<li>Detrás del segundo bloque va <b>万 wàn</b> (10.000) y detrás del tercero <b>亿 yì</b> (100.000.000). 350 | 6200 → 三百五十<b>万</b> 六千二百.</li>
+<li>Referencias: 10.000 = 一万 · 100.000 = 十万 · 1.000.000 = 一百万 · 10.000.000 = 一千万 · 100.000.000 = 一亿.</li>
+<li><b>Ceros:</b> uno o varios ceros en medio se leen una sola vez <b>零 líng</b> (1005 = 一千零五); los del final no se leen (1500 = 一千五百).</li>
+<li><b>两 liǎng</b> en vez de 二 delante de 千, 万 y 亿 (2000 = 两千), pero siempre 二十 y 十二.</li>
+<li>De 10 a 19 se dice sin 一: 十五. Pero dentro de un número largo sí: 115 = 一百一十五.</li></ol></details>`;
+const tipsHTML=()=>TIPS.replace('${S.numTips?" open":""}',S.numTips?' open':'');
+document.addEventListener('click',e=>{const h=e.target.closest('[data-hint]');if(h){const d=h.nextElementSibling;d.hidden=!d.hidden}});
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tips')){S.numTips=e.target.open;save()}},true);
 R.numeros=()=>shell('numeros','Números','El truco del chino: se agrupa de cuatro en cuatro cifras. 万 = 10.000 y 亿 = 100.000.000. Un millón son 一百万 (cien diez-miles).',[['elige','Número → chino'],['escribe','Chino → número'],['oye','Escucha y escribe']],'elige',m=>{
-  const explain=n=>{const g=groups(n);return`<div class="mid hz">${zh(n)}</div><div class="py">${npy(zh(n))}</div><p>Agrupado de 4 en 4: <b>${g.join(' | ')}</b>${g.length>1?` → ${g.length===3?'亿 | 万 | unidades':'万 | unidades'}`:''}</p>${playBtns(zh(n))}`};
+  const explain=n=>`<div class="mid hz">${zh(n)}</div><div class="py">${npy(zh(n))}</div>${tabla(n)}${playBtns(zh(n))}`;
+  const hint=(n,dir)=>`<button class="btn" data-hint type="button">💡 Pista</button><div class="pista" hidden>${pistaN(n,dir)}</div>`;
   const go=()=>{const n=rnum();
     if(m==='elige'){const set=new Set([zh(n)]);[n*10,Math.round(n/10),n*100,Math.round(n/100),n+1000*(1+rnd(5)),n*1000].forEach(x=>{if(set.size<4&&x>0&&x<1e12&&x!==n)set.add(zh(x))});
-      mc({sec:'numeros',cls:'hz',html:`<p class="es">¿Cómo se dice en chino?</p><div class="big">${fmt(n)}</div>`,opts:shuf([...set]),ans:zh(n),explain:explain(n)})}
-    else if(m==='escribe')typed({sec:'numeros',html:`<p class="es">¿Qué número es?</p><div class="mid hz">${zh(n)}</div>`,ph:'en cifras',check:v=>+v.replace(/\D/g,'')===n,sol:fmt(n),explain:explain(n)});
-    else typed({sec:'numeros',html:`<p class="es">Escucha y escribe el número en cifras</p>${playBtns(zh(n))}`,ph:'en cifras',check:v=>+v.replace(/\D/g,'')===n,sol:fmt(n),explain:explain(n)});
+      mc({sec:'numeros',cls:'hz',html:`${tipsHTML()}<p class="es">¿Cómo se dice en chino?</p><div class="big">${fmt(n)}</div>${hint(n,'es')}`,opts:shuf([...set]),ans:zh(n),explain:explain(n)})}
+    else if(m==='escribe')typed({sec:'numeros',html:`${tipsHTML()}<p class="es">¿Qué número es?</p><div class="mid hz">${zh(n)}</div><div class="py">${npy(zh(n))}</div>${hint(n,'zh')}`,ph:'en cifras',check:v=>+v.replace(/\D/g,'')===n,sol:fmt(n),explain:explain(n)});
+    else typed({sec:'numeros',html:`${tipsHTML()}<p class="es">Escucha y escribe el número en cifras</p>${playBtns(zh(n))}`,ph:'en cifras',check:v=>+v.replace(/\D/g,'')===n,sol:fmt(n),explain:explain(n)});
     if(m==='oye')setTimeout(()=>say(zh(n)),250)};
   next=go;go()});
 
